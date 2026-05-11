@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row min-vh-75 align-items-center">
+        <div class="col-md-6 mb-5 mb-md-0">
+            <h1 class="hero-title">Crisis Response <br> Logistics System</h1>
+            <p class="lead text-secondary mb-4">
+                Optimize disaster relief distribution using advanced Graph Algorithms.
+                Prioritize severity, minimize transportation costs, and save lives.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="#setup" class="btn btn-primary d-flex align-items-center gap-2">
+                    Start Operation <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div id="setup" class="glass-card">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="step-indicator active-step">1</span>
+                    <h3 class="h4 mb-0">Warehouse Setup</h3>
+                </div>
+
+                <form id="warehouseForm">
+                    <div class="mb-4">
+                        <label class="form-label text-secondary">Base Location (City/Town)</label>
+                        <input type="text" class="form-control form-control-lg" id="location"
+                            placeholder="e.g. New York, Mumbai" required>
+                        <div class="form-text text-muted">This will be the source of all relief supplies.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-secondary">Total Resource Units</label>
+                        <input type="number" class="form-control form-control-lg" id="resources" placeholder="e.g. 5000"
+                            required min="1">
+                        <div class="form-text text-muted">Medical kits, food packets, etc.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit"
+                            class="btn btn-primary py-3 d-flex justify-content-center align-items-center gap-2">
+                            <span id="btn-text">Initialize System</span>
+                            <div id="loading" class="spinner-border spinner-border-sm d-none" role="status"></div>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-top border-secondary border-opacity-25">
+                        <label class="form-label text-secondary text-sm">Or Upload Custom Dataset (JSON)</label>
+                        <div class="input-group">
+                            <input type="file" class="form-control" id="datasetFile" accept=".json">
+                            <button class="btn btn-outline-light" type="button" onclick="uploadDataset()">
+                                <i class="fas fa-upload"></i>
+                            </button>
+                        </div>
+                        <div class="form-text text-muted text-xs mt-1">
+                            Format: JSON with 'warehouse' and 'regions' keys.
+                            <a href="#" class="text-secondary text-decoration-underline"
+                                onclick="downloadSample()">Download Sample</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

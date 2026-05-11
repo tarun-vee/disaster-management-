@@ -1,0 +1,28 @@
+{
+    "warehouse": {
+        "location": "Jakarta",
+        "resources": 2000
+    },
+    "regions": [
+        {
+            "name": "Bandung",
+            "severity": 8,
+            "demand": 500
+        },
+        {
+            "name": "Semarang",
+            "severity": 6,
+            "demand": 800
+        },
+        {
+            "name": "Surabaya",
+            "severity": 9,
+            "demand": 1000
+        },
+        {
+            "name": "Bogor",
+            "severity": 4,
+            "demand": 200
+        }
+    ]
+}

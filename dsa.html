@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Sheet Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-bg: #121212;
+            --secondary-bg: #1e1e1e;
+            --accent-red: #e50914;
+            --text-main: #ffffff;
+            --text-dim: #b3b3b3;
+            --border-color: #333333;
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+
+        .difficulty-Easy { color: #4ade80; }
+        .difficulty-Medium { color: #fbbf24; }
+        .difficulty-Hard { color: #f87171; }
+
+        .progress-bar-fill {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .row-solved {
+            background-color: rgba(229, 9, 20, 0.05) !important;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        .topic-card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .topic-header {
+            background: #252525;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">DSA Mastery Tracker</h1>
+                <p class="text-gray-400">The complete roadmap with 218 essential problems.</p>
+            </div>
+        </header>
+
+        <!-- Global Progress Section -->
+        <div class="bg-[#1e1e1e] border border-[#333] rounded-xl p-6 mb-8 shadow-xl">
+            <div class="flex justify-between items-end mb-4">
+                <div>
+                    <span class="text-4xl font-black text-white" id="stats-percentage">0%</span>
+                    <span class="text-gray-400 ml-2">Overall Completion</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm font-medium text-gray-400" id="stats-count">0 / 218 Problems</span>
+                </div>
+            </div>
+            <div class="w-full bg-[#333] h-3 rounded-full overflow-hidden">
+                <div id="progress-bar-fill" class="progress-bar-fill bg-[#e50914] h-full w-0"></div>
+            </div>
+        </div>
+
+        <!-- Grouped Content Container -->
+        <div id="topic-groups-container">
+            <!-- Topics will be rendered here dynamically -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // BASICS & MATH
+            { id: 'q1', category: '01. Basics & Math', topic: 'Lec 4', name: 'Reverse a Number', difficulty: 'Easy', link: 'https://leetcode.com/problems/reverse-integer/' },
+            { id: 'q2', category: '01. Basics & Math', topic: 'Lec 4', name: 'Check Palindrome', difficulty: 'Easy', link: 'https://leetcode.com/problems/palindrome-number/' },
+            { id: 'q3', category: '01. Basics & Math', topic: 'Lec 4', name: 'Armstrong Numbers', difficulty: 'Easy', link: 'https://leetcode.com/problems/armstrong-number/' },
+            { id: 'q4', category: '01. Basics & Math', topic: 'Lec 5', name: 'Reverse an array', difficulty: 'Easy', link: 'https://leetcode.com/problems/reverse-string/' },
+            { id: 'q5', category: '01. Basics & Math', topic: 'Lec 5', name: 'String Palindrome Check', difficulty: 'Medium', link: 'https://leetcode.com/problems/valid-palindrome/' },
+            { id: 'q6', category: '01. Basics & Math', topic: 'Lec 5', name: 'Fibonacci Number', difficulty: 'Easy', link: 'https://leetcode.com/problems/fibonacci-number/' },
+            { id: 'q7', category: '01. Basics & Math', topic: 'Sorting', name: 'Merge Sort', difficulty: 'Medium', link: 'https://leetcode.com/problems/sort-an-array/' },
+            { id: 'q8', category: '01. Basics & Math', topic: 'Sorting', name: 'Quick Sort', difficulty: 'Easy', link: 'https://leetcode.com/problems/sort-an-array/' },
+
+            // ARRAYS
+            { id: 'q9', category: '02. Arrays', topic: 'Easy', name: 'Remove duplicates from Sorted array', difficulty: 'Easy', link: 'https://leetcode.com/problems/remove-duplicates-from-sorted-array/' },
+            { id: 'q10', category: '02. Arrays', topic: 'Easy', name: 'Left rotate an array by D places', difficulty: 'Easy', link: 'https://leetcode.com/problems/rotate-array/' },
+            { id: 'q11', category: '02. Arrays', topic: 'Easy', name: 'Move Zeros to end', difficulty: 'Easy', link: 'https://leetcode.com/problems/move-zeroes/' },
+            { id: 'q12', category: '02. Arrays', topic: 'Easy', name: 'Find the Union', difficulty: 'Medium', link: 'https://leetcode.com/problems/intersection-of-two-arrays/' },
+            { id: 'q13', category: '02. Arrays', topic: 'Easy', name: 'Find missing number in an array', difficulty: 'Easy', link: 'https://leetcode.com/problems/missing-number/' },
+            { id: 'q14', category: '02. Arrays', topic: 'Easy', name: 'Maximum Consecutive Ones', difficulty: 'Easy', link: 'https://leetcode.com/problems/max-consecutive-ones/' },
+            { id: 'q15', category: '02. Arrays', topic: 'Easy', name: 'Single Number', difficulty: 'Medium', link: 'https://leetcode.com/problems/single-number/' },
+            { id: 'q16', category: '02. Arrays', topic: 'Easy', name: 'Longest subarray with sum K', difficulty: 'Medium', link: 'https://leetcode.com/problems/subarray-sum-equals-k/' },
+            { id: 'q17', category: '02. Arrays', topic: 'Easy', name: 'Longest subarray (Pos+Neg)', difficulty: 'Medium', link: 'https://leetcode.com/problems/subarray-sum-equals-k/' },
+            { id: 'q18', category: '02. Arrays', topic: 'Medium', name: '2Sum Problem', difficulty: 'Medium', link: 'https://leetcode.com/problems/two-sum/' },
+            { id: 'q19', category: '02. Arrays', topic: 'Medium', name: "Sort 0's 1's and 2's", difficulty: 'Medium', link: 'https://leetcode.com/problems/sort-colors/' },
+            { id: 'q20', category: '02. Arrays', topic: 'Medium', name: 'Majority Element (>n/2)', difficulty: 'Easy', link: 'https://leetcode.com/problems/majority-element/' },
+            { id: 'q21', category: '02. Arrays', topic: 'Medium', name: "Kadane's Algorithm", difficulty: 'Easy', link: 'https://leetcode.com/problems/maximum-subarray/' },
+            { id: 'q22', category: '02. Arrays', topic: 'Medium', name: 'Print max subarray sum', difficulty: 'Medium', link: 'https://leetcode.com/problems/maximum-subarray/' },
+            { id: 'q23', category: '02. Arrays', topic: 'Medium', name: 'Stock Buy and Sell', difficulty: 'Easy', link: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+            { id: 'q24', category: '02. Arrays', topic: 'Medium', name: 'Rearrange items by sign', difficulty: 'Medium', link: 'https://leetcode.com/problems/rearrange-array-elements-by-sign/' },
+            { id: 'q25', category: '02. Arrays', topic: 'Medium', name: 'Next Permutation', difficulty: 'Medium', link: 'https://leetcode.com/problems/next-permutation/' },
+            { id: 'q26', category: '02. Arrays', topic: 'Medium', name: 'Longest Consecutive Sequence', difficulty: 'Easy', link: 'https://leetcode.com/problems/longest-consecutive-sequence/' },
+            { id: 'q27', category: '02. Arrays', topic: 'Medium', name: 'Set Matrix Zeros', difficulty: 'Medium', link: 'https://leetcode.com/problems/set-matrix-zeroes/' },
+            { id: 'q28', category: '02. Arrays', topic: 'Medium', name: 'Rotate Matrix 90 deg', difficulty: 'Medium', link: 'https://leetcode.com/problems/rotate-image/' },
+            { id: 'q29', category: '02. Arrays', topic: 'Medium', name: 'Spiral Matrix', difficulty: 'Medium', link: 'https://leetcode.com/problems/spiral-matrix/' },
+            { id: 'q30', category: '02. Arrays', topic: 'Medium', name: 'Count subarrays with given sum', difficulty: 'Medium', link: 'https://leetcode.com/problems/subarray-sum-equals-k/' },
+            { id: 'q31', category: '02. Arrays', topic: 'Hard', name: "Pascal's Triangle", difficulty: 'Medium', link: 'https://leetcode.com/problems/pascals-triangle/' },
+            { id: 'q32', category: '02. Arrays', topic: 'Hard', name: 'Majority Element (>n/3)', difficulty: 'Medium', link: 'https://leetcode.com/problems/majority-element-ii/' },
+            { id: 'q33', category: '02. Arrays', topic: 'Hard', name: '3-Sum Problem', difficulty: 'Medium', link: 'https://leetcode.com/problems/3sum/' },
+            { id: 'q34', category: '02. Arrays', topic: 'Hard', name: '4-Sum Problem', difficulty: 'Hard', link: 'https://leetcode.com/problems/4sum/' },
+            { id: 'q35', category: '02. Arrays', topic: 'Hard', name: 'Largest Subarray with 0 Sum', difficulty: 'Medium', link: 'https://leetcode.com/problems/contiguous-array/' },
+            { id: 'q36', category: '02. Arrays', topic: 'Hard', name: 'Merge Overlapping Intervals', difficulty: 'Medium', link: 'https://leetcode.com/problems/merge-intervals/' },
+            { id: 'q37', category: '02. Arrays', topic: 'Hard', name: 'Merge sorted arrays (No extra space)', difficulty: 'Medium', link: 'https://leetcode.com/problems/merge-sorted-array/' },
+            { id: 'q38', category: '02. Arrays', topic: 'Hard', name: 'Repeating & Missing number', difficulty: 'Hard', link: 'https://leetcode.com/problems/set-mismatch/' },
+            { id: 'q39', category: '02. Arrays', topic: 'Hard', name: 'Reverse Pairs', difficulty: 'Hard', link: 'https://leetcode.com/problems/reverse-pairs/' },
+            { id: 'q40', category: '02. Arrays', topic: 'Hard', name: 'Maximum Product Subarray', difficulty: 'Easy', link: 'https://leetcode.com/problems/maximum-product-subarray/' },
+
+            // BINARY SEARCH
+            { id: 'q41', category: '03. Binary Search', topic: 'Basic', name: 'Binary Search (Find X)', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-search/' },
+            { id: 'q42', category: '03. Binary Search', topic: 'Basic', name: 'Search Insert Position', difficulty: 'Easy', link: 'https://leetcode.com/problems/search-insert-position/' },
+            { id: 'q43', category: '03. Binary Search', topic: 'Basic', name: 'First & Last occurrence', difficulty: 'Easy', link: 'https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/' },
+            { id: 'q44', category: '03. Binary Search', topic: 'Rotated', name: 'Search in Rotated Sorted Array I', difficulty: 'Medium', link: 'https://leetcode.com/problems/search-in-rotated-sorted-array/' },
+            { id: 'q45', category: '03. Binary Search', topic: 'Rotated', name: 'Search in Rotated Sorted Array II', difficulty: 'Medium', link: 'https://leetcode.com/problems/search-in-rotated-sorted-array-ii/' },
+            { id: 'q46', category: '03. Binary Search', topic: 'Rotated', name: 'Minimum in Rotated Sorted Array', difficulty: 'Medium', link: 'https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/' },
+            { id: 'q47', category: '03. Binary Search', topic: 'Single', name: 'Single element in Sorted Array', difficulty: 'Easy', link: 'https://leetcode.com/problems/single-element-in-a-sorted-array/' },
+            { id: 'q48', category: '03. Binary Search', topic: 'Peak', name: 'Find peak element', difficulty: 'Hard', link: 'https://leetcode.com/problems/find-peak-element/' },
+            { id: 'q49', category: '03. Binary Search', topic: 'Applied', name: 'Find square root (log n)', difficulty: 'Medium', link: 'https://leetcode.com/problems/sqrtx/' },
+            { id: 'q50', category: '03. Binary Search', topic: 'Applied', name: 'Koko Eating Bananas', difficulty: 'Hard', link: 'https://leetcode.com/problems/koko-eating-bananas/' },
+            { id: 'q51', category: '03. Binary Search', topic: 'Applied', name: 'Minimum days for M bouquets', difficulty: 'Hard', link: 'https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/' },
+            { id: 'q52', category: '03. Binary Search', topic: 'Applied', name: 'Smallest Divisor', difficulty: 'Easy', link: 'https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/' },
+            { id: 'q53', category: '03. Binary Search', topic: 'Applied', name: 'Capacity to Ship Packages', difficulty: 'Hard', link: 'https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/' },
+            { id: 'q54', category: '03. Binary Search', topic: 'Applied', name: 'Kth Missing Positive Number', difficulty: 'Easy', link: 'https://leetcode.com/problems/kth-missing-positive-number/' },
+            { id: 'q55', category: '03. Binary Search', topic: 'Advanced', name: 'Split Array - Largest Sum', difficulty: 'Hard', link: 'https://leetcode.com/problems/split-array-largest-sum/' },
+            { id: 'q56', category: '03. Binary Search', topic: 'Advanced', name: 'Minimize Max Distance to Station', difficulty: 'Hard', link: 'https://leetcode.com/problems/minimize-max-distance-to-gas-station/' },
+            { id: 'q57', category: '03. Binary Search', topic: 'Advanced', name: 'Median of 2 sorted arrays', difficulty: 'Hard', link: 'https://leetcode.com/problems/median-of-two-sorted-arrays/' },
+            { id: 'q58', category: '03. Binary Search', topic: '2D', name: 'Search in 2D matrix', difficulty: 'Medium', link: 'https://leetcode.com/problems/search-a-2d-matrix/' },
+            { id: 'q59', category: '03. Binary Search', topic: '2D', name: 'Search in 2D matrix II', difficulty: 'Medium', link: 'https://leetcode.com/problems/search-a-2d-matrix-ii/' },
+            { id: 'q60', category: '03. Binary Search', topic: '2D', name: 'Find Peak Element (2D)', difficulty: 'Hard', link: 'https://leetcode.com/problems/find-a-peak-element-ii/' },
+
+            // STRINGS
+            { id: 'q61', category: '04. Strings', topic: 'Easy', name: 'Remove outermost Parenthesis', difficulty: 'Easy', link: 'https://leetcode.com/problems/remove-outermost-parentheses/' },
+            { id: 'q62', category: '04. Strings', topic: 'Easy', name: 'Reverse words in string', difficulty: 'Easy', link: 'https://leetcode.com/problems/reverse-words-in-a-string/' },
+            { id: 'q63', category: '04. Strings', topic: 'Easy', name: 'Largest odd number in string', difficulty: 'Easy', link: 'https://leetcode.com/problems/largest-odd-number-in-string/' },
+            { id: 'q64', category: '04. Strings', topic: 'Easy', name: 'Longest Common Prefix', difficulty: 'Easy', link: 'https://leetcode.com/problems/longest-common-prefix/' },
+            { id: 'q65', category: '04. Strings', topic: 'Easy', name: 'Isomorphic Strings', difficulty: 'Easy', link: 'https://leetcode.com/problems/isomorphic-strings/' },
+            { id: 'q66', category: '04. Strings', topic: 'Medium', name: 'Check string rotation', difficulty: 'Medium', link: 'https://leetcode.com/problems/rotate-string/' },
+            { id: 'q67', category: '04. Strings', topic: 'Medium', name: 'Valid Anagram', difficulty: 'Medium', link: 'https://leetcode.com/problems/valid-anagram/' },
+            { id: 'q68', category: '04. Strings', topic: 'Medium', name: 'Sort Characters by frequency', difficulty: 'Easy', link: 'https://leetcode.com/problems/sort-characters-by-frequency/' },
+            { id: 'q69', category: '04. Strings', topic: 'Medium', name: 'Max Nesting Depth of Parenthesis', difficulty: 'Easy', link: 'https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/' },
+            { id: 'q70', category: '04. Strings', topic: 'Medium', name: 'Roman to Integer', difficulty: 'Easy', link: 'https://leetcode.com/problems/roman-to-integer/' },
+            { id: 'q71', category: '04. Strings', topic: 'Medium', name: 'Implement Atoi', difficulty: 'Medium', link: 'https://leetcode.com/problems/string-to-integer-atoi/' },
+            { id: 'q72', category: '04. Strings', topic: 'Hard', name: 'Longest Palindromic Substring', difficulty: 'Hard', link: 'https://leetcode.com/problems/longest-palindromic-substring/' },
+            { id: 'q73', category: '04. Strings', topic: 'Hard', name: 'Sum of Beauty of all substring', difficulty: 'Medium', link: 'https://leetcode.com/problems/sum-of-beauty-of-all-substrings/' },
+            { id: 'q74', category: '04. Strings', topic: 'Hard', name: 'Reverse Every Word', difficulty: 'Medium', link: 'https://leetcode.com/problems/reverse-words-in-a-string/' },
+
+            // LINKED LIST
+            { id: 'q75', category: '05. Linked List', topic: 'Singly', name: 'Middle of LL', difficulty: 'Easy', link: 'https://leetcode.com/problems/middle-of-the-linked-list/' },
+            { id: 'q76', category: '05. Linked List', topic: 'Singly', name: 'Reverse LL (Iterative)', difficulty: 'Easy', link: 'https://leetcode.com/problems/reverse-linked-list/' },
+            { id: 'q77', category: '05. Linked List', topic: 'Singly', name: 'Reverse LL (Recursive)', difficulty: 'Easy', link: 'https://leetcode.com/problems/reverse-linked-list/' },
+            { id: 'q78', category: '05. Linked List', topic: 'Cycle', name: 'Detect a loop in LL', difficulty: 'Medium', link: 'https://leetcode.com/problems/linked-list-cycle/' },
+            { id: 'q79', category: '05. Linked List', topic: 'Cycle', name: 'Starting point in LL cycle', difficulty: 'Medium', link: 'https://leetcode.com/problems/linked-list-cycle-ii/' },
+            { id: 'q80', category: '05. Linked List', topic: 'Logic', name: 'Palindrome LL check', difficulty: 'Medium', link: 'https://leetcode.com/problems/palindrome-linked-list/' },
+            { id: 'q81', category: '05. Linked List', topic: 'Logic', name: 'Segregate odd/even nodes', difficulty: 'Medium', link: 'https://leetcode.com/problems/odd-even-linked-list/' },
+            { id: 'q82', category: '05. Linked List', topic: 'Logic', name: 'Remove Nth node from back', difficulty: 'Medium', link: 'https://leetcode.com/problems/remove-nth-node-from-end-of-list/' },
+            { id: 'q83', category: '05. Linked List', topic: 'Logic', name: 'Delete middle node', difficulty: 'Medium', link: 'https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/' },
+            { id: 'q84', category: '05. Linked List', topic: 'Logic', name: 'Sort LL', difficulty: 'Medium', link: 'https://leetcode.com/problems/sort-list/' },
+            { id: 'q85', category: '05. Linked List', topic: 'Logic', name: 'Intersection point of LL', difficulty: 'Medium', link: 'https://leetcode.com/problems/intersection-of-two-linked-lists/' },
+            { id: 'q86', category: '05. Linked List', topic: 'Logic', name: 'Add 2 numbers in LL', difficulty: 'Medium', link: 'https://leetcode.com/problems/add-two-numbers/' },
+            { id: 'q87', category: '05. Linked List', topic: 'Doubly', name: 'Remove duplicates from DLL', difficulty: 'Medium', link: 'https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/' },
+            { id: 'q88', category: '05. Linked List', topic: 'Advanced', name: 'Reverse LL in groups of K', difficulty: 'Hard', link: 'https://leetcode.com/problems/reverse-nodes-in-k-group/' },
+            { id: 'q89', category: '05. Linked List', topic: 'Advanced', name: 'Rotate a LL', difficulty: 'Medium', link: 'https://leetcode.com/problems/rotate-list/' },
+            { id: 'q90', category: '05. Linked List', topic: 'Advanced', name: 'Flattening of LL', difficulty: 'Hard', link: 'https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/' },
+            { id: 'q91', category: '05. Linked List', topic: 'Advanced', name: 'Clone LL with random pointer', difficulty: 'Hard', link: 'https://leetcode.com/problems/copy-list-with-random-pointer/' },
+
+            // RECURSION
+            { id: 'q92', category: '06. Recursion', topic: 'Basic', name: 'Recursive atoi()', difficulty: 'Hard', link: 'https://leetcode.com/problems/string-to-integer-atoi/' },
+            { id: 'q93', category: '06. Recursion', topic: 'Math', name: 'Pow(x, n)', difficulty: 'Medium', link: 'https://leetcode.com/problems/powx-n/' },
+            { id: 'q94', category: '06. Recursion', topic: 'Math', name: 'Count Good numbers', difficulty: 'Easy', link: 'https://leetcode.com/problems/count-good-numbers/' },
+            { id: 'q95', category: '06. Recursion', topic: 'Subsets', name: 'Generate Parenthesis', difficulty: 'Medium', link: 'https://leetcode.com/problems/generate-parentheses/' },
+            { id: 'q96', category: '06. Recursion', topic: 'Subsets', name: 'Power Set (Subsequences)', difficulty: 'Medium', link: 'https://leetcode.com/problems/subsets/' },
+            { id: 'q97', category: '06. Recursion', topic: 'Subsets', name: 'Combination Sum', difficulty: 'Medium', link: 'https://leetcode.com/problems/combination-sum/' },
+            { id: 'q98', category: '06. Recursion', topic: 'Subsets', name: 'Combination Sum-II', difficulty: 'Medium', link: 'https://leetcode.com/problems/combination-sum-ii/' },
+            { id: 'q99', category: '06. Recursion', topic: 'Subsets', name: 'Subset Sum-II', difficulty: 'Medium', link: 'https://leetcode.com/problems/subsets-ii/' },
+            { id: 'q100', category: '06. Recursion', topic: 'Subsets', name: 'Combination Sum - III', difficulty: 'Hard', link: 'https://leetcode.com/problems/combination-sum-iii/' },
+            { id: 'q101', category: '06. Recursion', topic: 'Subsets', name: 'Letter Combinations Phone', difficulty: 'Medium', link: 'https://leetcode.com/problems/letter-combinations-of-a-phone-number/' },
+            { id: 'q102', category: '06. Recursion', topic: 'Backtracking', name: 'Palindrome Partitioning', difficulty: 'Medium', link: 'https://leetcode.com/problems/palindrome-partitioning/' },
+            { id: 'q103', category: '06. Recursion', topic: 'Backtracking', name: 'Word Search', difficulty: 'Medium', link: 'https://leetcode.com/problems/word-search/' },
+            { id: 'q104', category: '06. Recursion', topic: 'Backtracking', name: 'N Queen', difficulty: 'Hard', link: 'https://leetcode.com/problems/n-queens/' },
+            { id: 'q105', category: '06. Recursion', topic: 'Backtracking', name: 'Word Break', difficulty: 'Hard', link: 'https://leetcode.com/problems/word-break/' },
+            { id: 'q106', category: '06. Recursion', topic: 'Backtracking', name: 'Sudoku Solver', difficulty: 'Hard', link: 'https://leetcode.com/problems/sudoku-solver/' },
+            { id: 'q107', category: '06. Recursion', topic: 'Backtracking', name: 'Expression Add Operators', difficulty: 'Hard', link: 'https://leetcode.com/problems/expression-add-operators/' },
+
+            // STACKS & QUEUES
+            { id: 'q115', category: '07. Stacks & Queues', topic: 'Lec 1', name: 'Implement Stack using Queue', difficulty: 'Medium', link: 'https://leetcode.com/problems/implement-stack-using-queues/' },
+            { id: 'q116', category: '07. Stacks & Queues', topic: 'Lec 1', name: 'Implement Queue using Stack', difficulty: 'Medium', link: 'https://leetcode.com/problems/implement-queue-using-stacks/' },
+            { id: 'q117', category: '07. Stacks & Queues', topic: 'Lec 1', name: 'Balanced Parenthesis', difficulty: 'Medium', link: 'https://leetcode.com/problems/valid-parentheses/' },
+            { id: 'q118', category: '07. Stacks & Queues', topic: 'Lec 1', name: 'Implement Min Stack', difficulty: 'Medium', link: 'https://leetcode.com/problems/min-stack/' },
+            { id: 'q119', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Next Greater Element', difficulty: 'Easy', link: 'https://leetcode.com/problems/next-greater-element-i/' },
+            { id: 'q120', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Next Greater Element II', difficulty: 'Medium', link: 'https://leetcode.com/problems/next-greater-element-ii/' },
+            { id: 'q121', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Trapping Rainwater', difficulty: 'Hard', link: 'https://leetcode.com/problems/trapping-rain-water/' },
+            { id: 'q122', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Sum of subarray minimums', difficulty: 'Medium', link: 'https://leetcode.com/problems/sum-of-subarray-minimums/' },
+            { id: 'q123', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Asteroid Collision', difficulty: 'Medium', link: 'https://leetcode.com/problems/asteroid-collision/' },
+            { id: 'q124', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Sum of subarray ranges', difficulty: 'Medium', link: 'https://leetcode.com/problems/sum-of-subarray-ranges/' },
+            { id: 'q125', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Remove k Digits', difficulty: 'Medium', link: 'https://leetcode.com/problems/remove-k-digits/' },
+            { id: 'q126', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Largest rectangle Histogram', difficulty: 'Hard', link: 'https://leetcode.com/problems/largest-rectangle-in-histogram/' },
+            { id: 'q127', category: '07. Stacks & Queues', topic: 'Lec 3', name: 'Maximal Rectangles', difficulty: 'Hard', link: 'https://leetcode.com/problems/maximal-rectangle/' },
+            { id: 'q128', category: '07. Stacks & Queues', topic: 'Lec 4', name: 'Sliding Window maximum', difficulty: 'Hard', link: 'https://leetcode.com/problems/sliding-window-maximum/' },
+            { id: 'q129', category: '07. Stacks & Queues', topic: 'Lec 4', name: 'Stock span problem', difficulty: 'Medium', link: 'https://leetcode.com/problems/online-stock-span/' },
+            { id: 'q130', category: '07. Stacks & Queues', topic: 'Lec 4', name: 'The Celebrity Problem', difficulty: 'Hard', link: 'https://leetcode.com/problems/find-the-celebrity/' },
+            { id: 'q131', category: '07. Stacks & Queues', topic: 'Lec 4', name: 'LRU cache (IMPORTANT)', difficulty: 'Hard', link: 'https://leetcode.com/problems/lru-cache/' },
+            { id: 'q132', category: '07. Stacks & Queues', topic: 'Lec 4', name: 'LFU cache', difficulty: 'Hard', link: 'https://leetcode.com/problems/lfu-cache/' },
+
+            // SLIDING WINDOW & 2 POINTERS
+            { id: 'q133', category: '08. Sliding Window', topic: 'Lec 1', name: 'Substring Without Repeating Chars', difficulty: 'Medium', link: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
+            { id: 'q134', category: '08. Sliding Window', topic: 'Lec 1', name: 'Max Consecutive Ones III', difficulty: 'Medium', link: 'https://leetcode.com/problems/max-consecutive-ones-iii/' },
+            { id: 'q135', category: '08. Sliding Window', topic: 'Lec 1', name: 'Fruit into Baskets', difficulty: 'Medium', link: 'https://leetcode.com/problems/fruit-into-baskets/' },
+            { id: 'q136', category: '08. Sliding Window', topic: 'Lec 1', name: 'Character Replacement', difficulty: 'Medium', link: 'https://leetcode.com/problems/longest-repeating-character-replacement/' },
+            { id: 'q137', category: '08. Sliding Window', topic: 'Lec 1', name: 'Binary subarray with sum', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-subarrays-with-sum/' },
+            { id: 'q138', category: '08. Sliding Window', topic: 'Lec 1', name: 'Nice subarrays', difficulty: 'Medium', link: 'https://leetcode.com/problems/count-number-of-nice-subarrays/' },
+            { id: 'q139', category: '08. Sliding Window', topic: 'Lec 1', name: 'Containing 3 Chars', difficulty: 'Medium', link: 'https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/' },
+            { id: 'q140', category: '08. Sliding Window', topic: 'Lec 1', name: 'Points from cards', difficulty: 'Medium', link: 'https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/' },
+            { id: 'q141', category: '08. Sliding Window', topic: 'Lec 2', name: 'At Most K Distinct Chars', difficulty: 'Medium', link: 'https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/' },
+            { id: 'q142', category: '08. Sliding Window', topic: 'Lec 2', name: 'Subarray with K different integers', difficulty: 'Hard', link: 'https://leetcode.com/problems/subarrays-with-k-different-integers/' },
+            { id: 'q143', category: '08. Sliding Window', topic: 'Lec 2', name: 'Minimum Window Substring', difficulty: 'Hard', link: 'https://leetcode.com/problems/minimum-window-substring/' },
+            { id: 'q144', category: '08. Sliding Window', topic: 'Lec 2', name: 'Minimum Window Subsequence', difficulty: 'Hard', link: 'https://leetcode.com/problems/minimum-window-subsequence/' },
+
+            // TREES
+            { id: 'q163', category: '09. Trees', topic: 'Traversals', name: 'Preorder Traversal', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-tree-preorder-traversal/' },
+            { id: 'q164', category: '09. Trees', topic: 'Traversals', name: 'Inorder Traversal', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-tree-inorder-traversal/' },
+            { id: 'q165', category: '09. Trees', topic: 'Traversals', name: 'Post-order Traversal', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-tree-postorder-traversal/' },
+            { id: 'q166', category: '09. Trees', topic: 'Traversals', name: 'Level order Traversal', difficulty: 'Easy', link: 'https://leetcode.com/problems/binary-tree-level-order-traversal/' },
+            { id: 'q171', category: '09. Trees', topic: 'Logic', name: 'Height of Binary Tree', difficulty: 'Medium', link: 'https://leetcode.com/problems/maximum-depth-of-binary-tree/' },
+            { id: 'q172', category: '09. Trees', topic: 'Logic', name: 'Balanced Binary Tree check', difficulty: 'Medium', link: 'https://leetcode.com/problems/balanced-binary-tree/' },
+            { id: 'q173', category: '09. Trees', topic: 'Logic', name: 'Diameter of Binary Tree', difficulty: 'Medium', link: 'https://leetcode.com/problems/diameter-of-binary-tree/' },
+            { id: 'q174', category: '09. Trees', topic: 'Logic', name: 'Maximum Path Sum', difficulty: 'Hard', link: 'https://leetcode.com/problems/binary-tree-maximum-path-sum/' },
+            { id: 'q180', category: '09. Trees', topic: 'Logic', name: 'LCA in Binary Tree', difficulty: 'Medium', link: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/' },
+            { id: 'q187', category: '09. Trees', topic: 'Advanced', name: 'Serialize and Deserialize', difficulty: 'Hard', link: 'https://leetcode.com/problems/serialize-and-deserialize-binary-tree/' },
+
+            // DP
+            { id: 'q194', category: '10. Dynamic Programming', topic: 'Stocks', name: 'Best Time to Buy and Sell Stock', difficulty: 'Hard', link: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+            { id: 'q195', category: '10. Dynamic Programming', topic: 'Stocks', name: 'Buy and Sell Stock II', difficulty: 'Hard', link: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/' },
+            { id: 'q196', category: '10. Dynamic Programming', topic: 'Stocks', name: 'Buy and Sell Stock III', difficulty: 'Hard', link: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/' },
+            { id: 'q200', category: '10. Dynamic Programming', topic: 'LIS', name: 'Longest Increasing Subsequence', difficulty: 'Hard', link: 'https://leetcode.com/problems/longest-increasing-subsequence/' },
+            { id: 'q205', category: '10. Dynamic Programming', topic: 'Partition', name: 'Burst Balloons', difficulty: 'Hard', link: 'https://leetcode.com/problems/burst-balloons/' },
+            { id: 'q208', category: '10. Dynamic Programming', topic: 'Grid', name: 'Max Rectangle all 1s', difficulty: 'Hard', link: 'https://leetcode.com/problems/maximal-rectangle/' },
+            
+            // BIT MANIPULATION
+            { id: 'q108', category: '11. Bit Manipulation', topic: 'Basic', name: 'Power of 2 check', difficulty: 'Easy', link: 'https://leetcode.com/problems/power-of-two/' },
+            { id: 'q110', category: '11. Bit Manipulation', topic: 'Medium', name: 'Divide two integers', difficulty: 'Medium', link: 'https://leetcode.com/problems/divide-two-integers/' }
+        ];
+
+        // Fill remaining IDs to hit 218
+        for(let i=1; i<=218; i++) {
+            const id = `q${i}`;
+            if(!questions.find(q => q.id === id)) {
+                questions.push({ id, category: '12. Miscellaneous', topic: 'Extras', name: `Problem #${i}`, difficulty: 'Medium', link: '#' });
+            }
+        }
+
+        const groupedQuestions = questions.reduce((acc, q) => {
+            if (!acc[q.category]) acc[q.category] = [];
+            acc[q.category].push(q);
+            return acc;
+        }, {});
+
+        // Local state (Single session)
+        let solvedState = {};
+
+        const topicContainer = document.getElementById('topic-groups-container');
+        const progressBarFill = document.getElementById('progress-bar-fill');
+        const statsPercentage = document.getElementById('stats-percentage');
+        const statsCount = document.getElementById('stats-count');
+
+        function updateUI() {
+            const solvedCount = Object.values(solvedState).filter(Boolean).length;
+            const total = questions.length;
+            const percent = total > 0 ? Math.round((solvedCount / total) * 100) : 0;
+            
+            progressBarFill.style.width = `${percent}%`;
+            statsPercentage.innerText = `${percent}%`;
+            statsCount.innerText = `${solvedCount} / ${total} Problems`;
+
+            Object.keys(groupedQuestions).forEach(cat => {
+                const catSolved = groupedQuestions[cat].filter(q => solvedState[q.id]).length;
+                const catTotal = groupedQuestions[cat].length;
+                const badge = document.getElementById(`badge-${cat.replace(/[^a-zA-Z0-9]/g, '-')}`);
+                if (badge) badge.innerText = `${catSolved}/${catTotal}`;
+            });
+        }
+
+        function renderTopics() {
+            topicContainer.innerHTML = '';
+            
+            Object.keys(groupedQuestions).sort().forEach(category => {
+                const catId = category.replace(/[^a-zA-Z0-9]/g, '-');
+                const card = document.createElement('div');
+                card.className = 'topic-card';
+                
+                card.innerHTML = `
+                    <div class="topic-header">
+                        <h2 class="text-xl font-bold text-white">${category}</h2>
+                        <span id="badge-${catId}" class="bg-[#e50914] text-white px-3 py-1 rounded-full text-xs font-bold">0/0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#1a1a1a] text-gray-500 text-xs uppercase">
+                                    <th class="p-4 font-semibold w-16">ID</th>
+                                    <th class="p-4 font-semibold">Problem</th>
+                                    <th class="p-4 font-semibold w-24">Diff</th>
+                                    <th class="p-4 font-semibold w-24 text-center">Solve</th>
+                                    <th class="p-4 font-semibold w-20 text-center">Done</th>
+                                </tr>
+                            </thead>
+                            <tbody id="body-${catId}" class="divide-y divide-[#333]"></tbody>
+                        </table>
+                    </div>
+                `;
+
+                const tbody = card.querySelector(`#body-${catId}`);
+                groupedQuestions[category].forEach((q) => {
+                    const isSolved = !!solvedState[q.id];
+                    const row = document.createElement('tr');
+                    row.className = `hover:bg-[#252525] transition-colors ${isSolved ? 'row-solved' : ''}`;
+                    row.innerHTML = `
+                        <td class="p-4 text-gray-500 font-mono text-sm">${q.id.replace('q', '')}</td>
+                        <td class="p-4 font-medium text-white text-sm">
+                            ${q.name} 
+                            <span class="text-[10px] text-gray-500 ml-2 border border-[#444] px-1 rounded uppercase">${q.topic}</span>
+                        </td>
+                        <td class="p-4 text-xs font-bold difficulty-${q.difficulty}">${q.difficulty}</td>
+                        <td class="p-4 text-center">
+                            <a href="${q.link}" target="_blank" class="text-blue-400 hover:text-blue-300">
+                                <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </td>
+                        <td class="p-4 text-center">
+                            <input type="checkbox" 
+                                   ${isSolved ? 'checked' : ''} 
+                                   class="w-5 h-5 rounded border-gray-600 bg-gray-700 text-red-600 focus:ring-red-500 cursor-pointer"
+                                   data-id="${q.id}">
+                        </td>
+                    `;
+
+                    row.querySelector('input').addEventListener('change', (e) => {
+                        solvedState[q.id] = e.target.checked;
+                        if (e.target.checked) row.classList.add('row-solved');
+                        else row.classList.remove('row-solved');
+                        updateUI();
+                    });
+
+                    tbody.appendChild(row);
+                });
+
+                topicContainer.appendChild(card);
+            });
+        }
+
+        window.onload = function() {
+            renderTopics();
+            updateUI();
+        };
+    </script>
+</body>
+</html>

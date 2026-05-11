@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4 h-100">
+    <div class="row h-100">
+        <div class="col-lg-3">
+            <div class="glass-card h-100 d-flex flex-column">
+                <div class="mb-4">
+                    <span class="step-indicator active-step">3</span>
+                    <h3 class="h4 d-inline">Live Network</h3>
+                </div>
+
+                <div class="flex-grow-1 overflow-auto">
+                    <p class="text-secondary small mb-4">
+                        The map visualizes the graph network.
+                        Red markers indicate affected regions.
+                        Blue marker is the warehouse.
+                    </p>
+
+                    <div class="alert alert-info bg-dark-glass border-0 text-secondary">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Click "Run Algorithm" to execute Dijkstra's Shortest Path & Max-Heap Allocation.
+                    </div>
+                </div>
+
+                <div class="mt-auto">
+                    <button id="runAlgoBtn" class="btn btn-primary w-100 py-3 shadow-lg pulse-effect">
+                        <i class="fas fa-play me-2"></i> Run Optimization
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div id="map" class="shadow-lg"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

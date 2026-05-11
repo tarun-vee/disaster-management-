@@ -1,0 +1,68 @@
+{
+  "warehouse": {
+    "location": "Chennai",
+    "resources": 8000
+  },
+  "regions": [
+    {
+      "name": "T. Nagar",
+      "severity": 9,
+      "demand": 1200,
+      "transport_cost": 10
+    },
+    {
+      "name": "Velachery",
+      "severity": 8,
+      "demand": 1000,
+      "transport_cost": 12
+    },
+    {
+      "name": "Tambaram",
+      "severity": 7,
+      "demand": 900,
+      "transport_cost": 18
+    },
+    {
+      "name": "Anna Nagar",
+      "severity": 8,
+      "demand": 950,
+      "transport_cost": 11
+    },
+    {
+      "name": "Adyar",
+      "severity": 9,
+      "demand": 1100,
+      "transport_cost": 13
+    },
+    {
+      "name": "Perambur",
+      "severity": 6,
+      "demand": 700,
+      "transport_cost": 15
+    },
+    {
+      "name": "Royapuram",
+      "severity": 7,
+      "demand": 800,
+      "transport_cost": 14
+    },
+    {
+      "name": "Sholinganallur",
+      "severity": 8,
+      "demand": 850,
+      "transport_cost": 20
+    },
+    {
+      "name": "Mylapore",
+      "severity": 6,
+      "demand": 650,
+      "transport_cost": 9
+    },
+    {
+      "name": "Avadi",
+      "severity": 7,
+      "demand": 750,
+      "transport_cost": 22
+    }
+  ]
+}

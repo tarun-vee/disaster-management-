@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <span class="text-uppercase text-secondary tracking-widest text-xs fw-bold">Mission Report</span>
+            <h1 class="display-5 fw-bold text-white mt-1">Allocation Analysis</h1>
+        </div>
+        <div class="text-end">
+            <button class="btn btn-outline-danger btn-sm" onclick="clearSystem()">
+                <i class="fas fa-trash me-2"></i>Reset System
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="glass-card">
+                <div class="text-secondary text-sm mb-1">Total Transport Cost</div>
+                <div class="h2 text-white mb-0" id="totalCost">Calculating...</div>
+                <div class="text-xs text-secondary mt-2">Dijkstra Optimized</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card">
+                <div class="text-secondary text-sm mb-1">Resources Remaining</div>
+                <div class="h2 text-white mb-0" id="remainingResources">Calculating...</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="glass-card">
+                <div class="text-secondary text-sm mb-1">Coverage Status</div>
+                <div class="h2 text-white mb-0" id="coverageStat">Calculating...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Allocation Table -->
+    <div class="glass-card p-0 overflow-hidden">
+        <div class="p-4 border-bottom border-secondary border-opacity-10">
+            <h3 class="h5 mb-0">Priority Allocation Log</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-dark-custom mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Region</th>
+                        <th>Severity</th>
+                        <th>Distance (km)</th>
+                        <th>Demand</th>
+                        <th>Allocated</th>
+                        <th>Cost</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
